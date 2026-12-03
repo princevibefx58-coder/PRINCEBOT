@@ -101,7 +101,7 @@ function connect(){
  if(ws){try{ws.close()}catch(e){}}
  clearTimeout(reconnectTimer);ticks=[];$('price').textContent='— —';setStatus('CONNECTING TO DERIV MARKET…');
  const symbol=$('market').value;
- ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=1089');
+ ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=358f8qcobJXOv1FLcFS9Q');
  ws.onopen=()=>ws.send(JSON.stringify({ticks:symbol,subscribe:1}));
  ws.onmessage=e=>{
   const d=JSON.parse(e.data);
