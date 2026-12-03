@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#120d19">
+<title>PRINCEBOT — Deriv Market Signals</title>
+<style>
+:root{--bg:#100c17;--panel:#1d1726;--panel2:#251d30;--line:#3a3046;--red:#f21f32;--red2:#bd1025;--text:#f7f2fa;--muted:#a99eb2;--green:#39d98a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#30203a 0,#100c17 48%);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{max-width:540px;margin:auto;padding:18px 14px 36px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 18px}
+.brand{font-size:23px;font-weight:900;letter-spacing:2px}.brand span{color:var(--red)}
+.badge{font-size:11px;color:#ffb9c0;border:1px solid #74303b;padding:7px 10px;border-radius:20px;background:#351620}
+.top{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card,.panel{background:linear-gradient(145deg,#251d30,#191321);border:1px solid var(--line);border-radius:16px;padding:15px;box-shadow:0 10px 25px #0003}
+.label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:1px;margin-bottom:9px}
+select{width:100%;background:#17111f;color:white;border:1px solid #44364f;border-radius:10px;padding:12px 9px;font-weight:700;font-size:13px}
+.price{font-size:29px;font-weight:900;color:var(--red);letter-spacing:-1px;white-space:nowrap}
+.status{margin:13px 0;background:#33202a;border:1px solid #6c2a38;border-radius:12px;padding:13px;text-align:center;font-weight:900;letter-spacing:1px;color:#ff8d99}
+.status.ok{background:#102b24;border-color:#236a52;color:#62e6ac}
+h3{font-size:17px;margin:22px 2px 12px}
+.patterns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pattern{background:#211a2b;border:1px solid var(--line);border-radius:12px;padding:12px 5px;text-align:center;min-width:0}
+.pattern small{display:block;font-size:10px;color:#c8bdce;font-weight:800}.pattern b{display:block;font-size:17px;margin:5px 0}.pattern em{font-size:11px;color:#ff6575;font-style:normal;font-weight:800}
+.strategies{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.strategy{background:#282033;border:1px solid #44364f;border-radius:12px;color:#e9e1ee;min-height:68px;padding:9px 3px;font-size:11px;font-weight:800;cursor:pointer}
+.strategy .ico{font-size:19px;display:block;margin-bottom:4px}
+.strategy.active{background:var(--red);border-color:#ff5361;box-shadow:0 5px 15px #f21f3240}
+.digits{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.digit{background:#282033;border:1px solid #44364f;color:white;border-radius:9px;padding:10px 0;font-weight:800;cursor:pointer}
+.digit.active{background:var(--red);border-color:#ff5361}
+button:focus-visible,select:focus-visible{outline:2px solid #ff7180;outline-offset:2px}
+.primary{width:100%;margin-top:19px;border:0;border-radius:13px;padding:17px 10px;background:linear-gradient(100deg,#ff2539,#d91028);color:white;font-weight:900;font-size:17px;letter-spacing:.5px;cursor:pointer;box-shadow:0 7px 18px #d9102840}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.result{padding:0;overflow:hidden;margin-top:18px}
+.result-head{background:var(--red);padding:14px 17px;font-weight:900;letter-spacing:1px}
+.result-body{padding:17px}
+.result-label{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.7px}
+.signal{font-size:30px;color:#ff5365;font-weight:950;margin:7px 0 15px;overflow-wrap:anywhere}
+.meter{height:8px;border-radius:10px;background:#382e42;overflow:hidden;margin:8px 0 5px}.meter span{display:block;height:100%;width:0;background:linear-gradient(90deg,#e91d35,#ff8790)}
+.note{font-size:12px;line-height:1.55;color:#b9adbf;margin:16px 2px}
+.smallbtn{background:#30263a;border:1px solid #51445d;color:white;border-radius:9px;padding:9px 12px;font-weight:700;cursor:pointer}
+.footer{font-size:11px;color:#82778b;text-align:center;margin-top:22px;line-height:1.6}
+@media(max-width:380px){.price{font-size:24px}.strategy{font-size:10px}.patterns small{font-size:9px}.patterns b{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">PRINCE<span>BOT</span></div><div class="badge">DERIV MARKET ANALYSIS</div></header>
+<div class="top">
+ <div class="card"><div class="label">MARKET</div><select id="market">
+  <option value="1HZ10V">Volatility 10 (1s)</option><option value="1HZ25V">Volatility 25 (1s)</option><option value="1HZ50V">Volatility 50 (1s)</option><option value="1HZ75V">Volatility 75 (1s)</option><option value="1HZ100V">Volatility 100 (1s)</option>
+  <option value="R_10">Volatility 10</option><option value="R_25">Volatility 25</option><option value="R_50">Volatility 50</option><option value="R_75">Volatility 75</option><option value="R_100">Volatility 100</option>
+ </select></div>
+ <div class="card"><div class="label">LIVE MARKET PRICE</div><div class="price" id="price">— —</div><div style="font-size:10px;color:var(--muted);margin-top:5px" id="ticktime">Waiting for market data</div></div>
+</div>
+<div class="status" id="status">CONNECTING TO DERIV MARKET…</div>
+<h3>♧ Auto AI Patterns</h3>
+<div class="patterns">
+ <div class="pattern"><small>EVEN / ODD</small><b id="evenodd">—</b><em id="evenpct">—</em></div>
+ <div class="pattern"><small>OVER / UNDER</small><b id="overunder">—</b><em id="overpct">—</em></div>
+ <div class="pattern"><small>RISE / FALL</small><b id="risefall">—</b><em id="risepct">—</em></div>
+ <div class="pattern"><small>MATCHES</small><b id="matches">—</b><em id="matchpct">—</em></div>
+</div>
+<h3>Strategy</h3>
+<div class="strategies" id="strategies">
+ <button class="strategy" data-strategy="Over/Under"><span class="ico">⇄</span>Over/Under</button>
+ <button class="strategy" data-strategy="Even/Odd"><span class="ico">＃</span>Even/Odd</button>
+ <button class="strategy" data-strategy="Rise/Fall"><span class="ico">⌁</span>Rise/Fall</button>
+ <button class="strategy active" data-strategy="Matches"><span class="ico">◎</span>Matches</button>
+ <button class="strategy" data-strategy="Differs"><span class="ico">▱</span>Differs</button>
+ <button class="strategy" data-strategy="High/Low"><span class="ico">▥</span>High/Low</button>
+ <button class="strategy" data-strategy="Touch/No Touch"><span class="ico">⊘</span>Touch/No Touch</button>
+ <button class="strategy" data-strategy="Asian Barrier"><span class="ico">↔</span>Asian Barrier</button>
+</div>
+<h3>Digits <span style="font-size:11px;color:var(--muted);font-weight:500">(for Matches / Differs)</span></h3>
+<div class="digits" id="digits"></div>
+<button class="primary" id="generate">ϟ &nbsp; GENERATE SIGNAL</button>
+<div class="panel result">
+ <div class="result-head">SIGNAL RESULT</div>
+ <div class="result-body">
+  <div class="result-label">RECOMMENDED SIGNAL</div><div class="signal" id="signal">WAITING FOR DATA</div>
+  <div class="result-label">% HISTORICAL FREQUENCY IN RECENT SAMPLE</div>
+  <div class="meter"><span id="meter"></span></div>
+  <div style="display:flex;justify-content:space-between;font-weight:800;font-size:13px"><span id="confidence">—</span><span id="sample">0 ticks</span></div>
+  <p class="note" id="explain">Connect to the public Deriv market feed. A signal is generated from recent tick history after enough data has arrived.</p>
+ </div>
+</div>
+<div class="note"><b>Important:</b> PRINCEBOT is an analysis tool, not a guaranteed-profit system. Market signals can be wrong and losses are possible. Percentages show past frequency in the sample only; they are not win probabilities or guarantees. This page reads public market prices and does not place trades.</div>
+<div class="footer">PRINCEBOT • Independent third-party interface<br>Keep your Deriv password and API token private.</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let ws=null, ticks=[], selectedStrategy='Matches', selectedDigit=9, reconnectTimer=null;
+const symbols=['1HZ10V','1HZ25V','1HZ50V','1HZ75V','1HZ100V','R_10','R_25','R_50','R_75','R_100'];
+for(let i=0;i<10;i++){let b=document.createElement('button');b.className='digit'+(i===9?' active':'');b.textContent=i;b.onclick=()=>{selectedDigit=i;document.querySelectorAll('.digit').forEach(x=>x.classList.toggle('active',Number(x.textContent)===i))};$('digits').appendChild(b)}
+document.querySelectorAll('.strategy').forEach(b=>b.onclick=()=>{selectedStrategy=b.dataset.strategy;document.querySelectorAll('.strategy').forEach(x=>x.classList.toggle('active',x===b));$('signal').textContent='READY';$('explain').textContent='Selected strategy: '+selectedStrategy+'. Generate a signal after sufficient live ticks are collected.'});
+function setStatus(t,ok=false){$('status').textContent=t;$('status').classList.toggle('ok',ok)}
+function connect(){
+ if(ws){try{ws.close()}catch(e){}}
+ clearTimeout(reconnectTimer);ticks=[];$('price').textContent='— —';setStatus('CONNECTING TO DERIV MARKET…');
+ const symbol=$('market').value;
+ ws=new WebSocket('wss://ws.derivws.com/websockets/v3?app_id=1089');
+ ws.onopen=()=>ws.send(JSON.stringify({ticks:symbol,subscribe:1}));
+ ws.onmessage=e=>{
+  const d=JSON.parse(e.data);
+  if(d.error){setStatus('FEED ERROR: '+d.error.message);return}
+  if(d.tick){const t=d.tick;const q=Number(t.quote);const epoch=Number(t.epoch);ticks.push({quote:q,digit:lastDigit(q),epoch});if(ticks.length>300)ticks.shift();
+   $('price').textContent=q.toFixed(Number(t.decimals??2));$('ticktime').textContent=new Date(epoch*1000).toLocaleTimeString();
+   setStatus('CONNECTED • LIVE TICKS',true);updatePatterns();
+  }
+ };
+ ws.onerror=()=>setStatus('CONNECTION ISSUE — RETRYING');
+ ws.onclose=()=>{setStatus('DISCONNECTED — RECONNECTING');reconnectTimer=setTimeout(connect,3000)};
+}
+function lastDigit(n){let s=String(n);let dec=s.includes('.')?s.split('.')[1]:'';return Number((dec.slice(-1)||s.slice(-1)))}
+function pct(n,total){return total?Math.round(n/total*100):0}
+function updatePatterns(){
+ if(ticks.length<10)return;
+ const ds=ticks.slice(-100).map(x=>x.digit), even=ds.filter(x=>x%2===0).length;
+ const over=ds.filter(x=>x>=5).length, counts=Array(10).fill(0);ds.forEach(x=>counts[x]++);
+ const best=counts.indexOf(Math.max(...counts));
+ const rises=ticks.slice(-30).slice(1).filter((x,i,a)=>x.quote>ticks[ticks.length-30+i].quote).length;
+ const total=Math.max(1,ticks.slice(-30).length-1);
+ $('evenodd').textContent=even>=ds.length/2?'EVEN':'ODD';$('evenpct').textContent=pct(Math.max(even,ds.length-even),ds.length)+'% sample';
+ $('overunder').textContent=over>=ds.length/2?'OVER 4':'UNDER 5';$('overpct').textContent=pct(Math.max(over,ds.length-over),ds.length)+'% sample';
+ $('risefall').textContent=rises>=total/2?'RISE':'FALL';$('risepct').textContent=pct(Math.max(rises,total-rises),total)+'% sample';
+ $('matches').textContent=String(best);$('matchpct').textContent=pct(counts[best],ds.length)+'% sample';
+}
+function generate(){
+ if(ticks.length<30){$('signal').textContent='COLLECTING TICKS';$('explain').textContent='At least 30 live ticks are needed. Current sample: '+ticks.length+'.';return}
+ const recent=ticks.slice(-100),ds=recent.map(x=>x.digit),n=ds.length;
+ let sig='',freq=0,detail='';
+ const count=Array(10).fill(0);ds.forEach(x=>count[x]++);
+ const sorted=[...count].sort((a,b)=>b-a);
+ switch(selectedStrategy){
+ case 'Matches':sig='MATCH '+selectedDigit;freq=pct(count[selectedDigit],n);detail='Digit '+selectedDigit+' appeared '+count[selectedDigit]+' times in the last '+n+' ticks.';break;
+ case 'Differs':sig='DIFFERS '+selectedDigit;freq=pct(n-count[selectedDigit],n);detail='Digits other than '+selectedDigit+' appeared '+(n-count[selectedDigit])+' times in the sample.';break;
+ case 'Even/Odd':{let e=ds.filter(x=>x%2===0).length;sig=e>=n/2?'EVEN':'ODD';freq=pct(Math.max(e,n-e),n);detail='Based on parity frequency in the recent '+n+' last digits.';break}
+ case 'Over/Under':{let o=ds.filter(x=>x>=5).length;sig=o>=n/2?'OVER 4':'UNDER 5';freq=pct(Math.max(o,n-o),n);detail='Over means last digit 5–9; Under means 0–4.';break}
+ case 'Rise/Fall':{let r=0;for(let i=1;i<recent.length;i++)if(recent[i].quote>recent[i-1].quote)r++;let f=n-1-r;sig=r>=f?'RISE':'FALL';freq=pct(Math.max(r,f),n-1);detail='Compares up-ticks and down-ticks in the recent sample.';break}
+ case 'High/Low':{let h=ds.filter(x=>x>=5).length;sig=h>=n/2?'HIGH (5–9)':'LOW (0–4)';freq=pct(Math.max(h,n-h),n);detail='High/Low is classified from the last digit sample.';break}
+ case 'Touch/No Touch':sig='SET BARRIER FIRST';freq=0;detail='A barrier level is required for Touch/No Touch. This basic signal panel does not invent one.';break;
+ case 'Asian Barrier':sig='BARRIER REQUIRED';freq=0;detail='Choose a contract barrier in Deriv before evaluating an Asian Barrier contract.';break;
+ }
+ $('signal').textContent=sig;$('confidence').textContent=freq+'% historical frequency';$('sample').textContent=n+' ticks';$('meter').style.width=freq+'%';$('explain').textContent=detail+' This is descriptive history, not a prediction or win probability.';
+}
+$('generate').onclick=generate;$('market').onchange=connect;connect();
+</script>
+</body></html>
